@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Addicted Gym — invitation</title>
+  <meta name="description" content="Train together in Addicted Gym.">
+  <meta property="og:title" content="Addicted Gym">
+  <meta property="og:description" content="Let's train together! Add me in Addicted Gym.">
+  <meta property="og:type" content="website">
+  <meta name="apple-itunes-app" content="app-id=6823272848">
+  <style>
+    :root {
+      --bg: #f6f5f3; --card: #ffffff; --fg: #17171a; --muted: #6b6b73;
+      --border: #e6e4e0; --primary: #ff8a1f; --on-primary: #1a1206;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e0e10; --card: #18181b; --fg: #f4f4f5; --muted: #a1a1aa;
+        --border: #2a2a2e; --primary: #ff8a1f; --on-primary: #1a1206;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--fg); }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px;
+    }
+    main {
+      width: 100%; max-width: 420px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 24px; padding: 32px 24px;
+      text-align: center;
+    }
+    .avatar {
+      width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 16px;
+      background: var(--primary); color: var(--on-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; font-weight: 700;
+    }
+    h1 { font-size: 24px; margin: 0 0 8px; word-break: break-word; }
+    p { color: var(--muted); font-size: 16px; line-height: 1.45; margin: 0 0 24px; }
+    .buttons { display: flex; flex-direction: column; gap: 12px; }
+    a.button {
+      display: block; padding: 15px 16px; border-radius: 26px; text-decoration: none;
+      font-weight: 700; font-size: 17px;
+    }
+    a.primary { background: var(--primary); color: var(--on-primary); }
+    a.secondary { border: 1px solid var(--border); color: var(--fg); }
+    .hint { font-size: 13px; margin: 20px 0 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="avatar" id="avatar">A</div>
+    <h1 id="title">Addicted Gym</h1>
+    <p id="subtitle"></p>
+    <div class="buttons">
+      <a class="button primary" id="open" href="addictedgym://open/invite"></a>
+      <a class="button secondary" id="appstore" href="https://apps.apple.com/app/id6823272848">App Store</a>
+      <a class="button secondary" id="play" href="https://play.google.com/store/apps/details?id=com.azizgeidar.addictedgym">Google Play</a>
+    </div>
+    <p class="hint" id="hint"></p>
+  </main>
+  <script>
+    (function () {
+      var texts = {
+        en: {
+          invites: 'invites you to train together in Addicted Gym',
+          generic: 'Train together in Addicted Gym',
+          open: 'Open in the app',
+          hint: 'No app yet? Install it, then come back here and tap «Open in the app».'
+        },
+        ru: {
+          invites: 'приглашает вас тренироваться вместе в Addicted Gym',
+          generic: 'Тренируйтесь вместе в Addicted Gym',
+          open: 'Открыть в приложении',
+          hint: 'Приложения ещё нет? Установите его, вернитесь сюда и нажмите «Открыть в приложении».'
+        },
+        kk: {
+          invites: 'сізді Addicted Gym-де бірге жаттығуға шақырады',
+          generic: 'Addicted Gym-де бірге жаттығыңыз',
+          open: 'Қолданбада ашу',
+          hint: 'Қолданба әлі жоқ па? Орнатыңыз да, осында қайтып, «Қолданбада ашу» түймесін басыңыз.'
+        }
+      };
+      var langs = (navigator.languages && navigator.languages.length)
+        ? navigator.languages : [navigator.language || 'en'];
+      var lang = 'en';
+      for (var i = 0; i < langs.length; i++) {
+        var code = String(langs[i]).toLowerCase().slice(0, 2);
+        if (texts[code]) { lang = code; break; }
+      }
+      var t = texts[lang];
+      document.documentElement.lang = lang;
+
+      // The same rules as the app: 3–20 of a–z 0–9 _ . — anything else is
+      // not shown at all (the page never puts the parameter into HTML).
+      var raw = new URLSearchParams(location.search).get('u') || '';
+      var nick = raw.trim().toLowerCase().replace(/^@/, '');
+      if (!/^[a-z0-9_.]{3,20}$/.test(nick)) nick = '';
+
+      var title = document.getElementById('title');
+      var subtitle = document.getElementById('subtitle');
+      var open = document.getElementById('open');
+      if (nick) {
+        title.textContent = '@' + nick;
+        subtitle.textContent = t.invites;
+        document.getElementById('avatar').textContent = nick.charAt(0).toUpperCase();
+        document.title = '@' + nick + ' — Addicted Gym';
+        open.href = 'addictedgym://open/invite?u=' + encodeURIComponent(nick);
+      } else {
+        subtitle.textContent = t.generic;
+      }
+      open.textContent = t.open;
+      document.getElementById('hint').textContent = t.hint;
+
+      // The other platform's store is noise on a phone.
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+      var android = /Android/.test(ua);
+      if (ios) document.getElementById('play').hidden = true;
+      if (android) document.getElementById('appstore').hidden = true;
+    })();
+  </script>
+</body>
+</html>
